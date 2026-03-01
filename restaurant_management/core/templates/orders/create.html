@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Order - Restaurant Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-plus"></i> Create New Order</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="orderForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.customer_name.id_for_label }}" class="form-label">Customer Name</label>
+                            {{ form.customer_name }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.table.id_for_label }}" class="form-label">Table</label>
+                            {{ form.table }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h5 class="mb-3">Order Items</h5>
+                    <div id="orderItems">
+                        <div class="row order-item mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Menu Item</label>
+                                <select name="menu_items" class="form-control">
+                                    <option value="">Select an item</option>
+                                    {% for item in menu_items %}
+                                        <option value="{{ item.id }}" data-price="{{ item.price }}">
+                                            {{ item.name }} - ${{ item.price }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="quantities" class="form-control" value="1" min="1">
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button" class="btn btn-danger btn-sm remove-item" disabled>
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary btn-sm mb-3" id="addItem">
+                        <i class="fas fa-plus"></i> Add Another Item
+                    </button>
+
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Order
+                        </button>
+                        <a href="{% url 'order_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('addItem').addEventListener('click', function() {
+    const container = document.getElementById('orderItems');
+    const firstItem = container.querySelector('.order-item');
+    const newItem = firstItem.cloneNode(true);
+
+    newItem.querySelector('select').selectedIndex = 0;
+    newItem.querySelector('input').value = 1;
+    newItem.querySelector('.remove-item').disabled = false;
+
+    container.appendChild(newItem);
+    updateRemoveButtons();
+});
+
+document.getElementById('orderItems').addEventListener('click', function(e) {
+    if (e.target.closest('.remove-item')) {
+        e.target.closest('.order-item').remove();
+        updateRemoveButtons();
+    }
+});
+
+function updateRemoveButtons() {
+    const items = document.querySelectorAll('.order-item');
+    items.forEach((item, index) => {
+        const btn = item.querySelector('.remove-item');
+        btn.disabled = items.length === 1;
+    });
+}
+</script>
+{% endblock %}
